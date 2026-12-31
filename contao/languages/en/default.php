@@ -21,3 +21,9 @@ $GLOBALS['TL_LANG']['MSC']['invoiceNumber'] = 'Rechnungsnummer';
 $GLOBALS['TL_LANG']['MSC']['projectId'] = 'Auftragsnummer';
 $GLOBALS['TL_LANG']['MSC']['customerId'] = 'Kundennummer';
 $GLOBALS['TL_LANG']['MSC']['projectPrice'] = 'Preis';
+
+/*
+ * Errors
+ */
+$GLOBALS['TL_LANG']['ERR']['crmInvoiceNumberMissing'] = 'Die Rechnung konnte nicht erstellt werden: Für den QR-Einzahlungsschein wird eine Rechnungsnummer benötigt. Bitte tragen Sie bei dieser Leistung eine Rechnungsnummer ein.';
+$GLOBALS['TL_LANG']['ERR']['crmInvoiceNumberTooLong'] = 'Die Rechnung konnte nicht erstellt werden: Die Rechnungsnummer "%s" ist für den QR-Einzahlungsschein zu lang. Sie darf höchstens %d Buchstaben und Ziffern enthalten.';

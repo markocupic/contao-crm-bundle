@@ -24,6 +24,7 @@ use Contao\System;
 use Markocupic\CloudconvertBundle\Conversion\ConvertFile;
 use Markocupic\ContaoCrmBundle\Config\InvoiceType;
 use Markocupic\ContaoCrmBundle\Invoice\Docx\Docx;
+use Markocupic\ContaoCrmBundle\Invoice\Exception\InvalidInvoiceNumberException;
 use Markocupic\ContaoCrmBundle\Model\CrmCompanyModel;
 use Markocupic\ContaoCrmBundle\Model\CrmCustomerModel;
 use Markocupic\ContaoCrmBundle\Model\CrmServiceModel;
@@ -47,6 +48,7 @@ class Generator
         protected readonly QrInvoiceGenerator $qrInvoiceGenerator,
         protected readonly Slug $slug,
         protected readonly TranslatorInterface $translator,
+        protected readonly InvoiceNumberValidator $invoiceNumberValidator,
         protected string $docxInvoiceTemplate,
         protected readonly string $projectDir,
         protected readonly string $tempDir,
@@ -56,10 +58,16 @@ class Generator
     /**
      * Generate the invoice from a docx template.
      *
+     * @throws InvalidInvoiceNumberException if the invoice number can not be used for the Swiss QR bill
      * @throws \Exception
      */
     public function generateInvoice(CrmServiceModel $service, string $format = 'docx'): void
     {
+        // The Swiss QR bill needs the invoice number as payment reference: check it before the file is converted
+        if ('pdf' === $format && InvoiceType::INVOICE_DELIVERED === $service->invoiceType) {
+            $this->invoiceNumberValidator->validate((string) $service->invoiceNumber);
+        }
+
         // Get customer object
         $customer = $this->framework->getAdapter(CrmCustomerModel::class)
             ->findById($service->toCustomer)

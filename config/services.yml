@@ -13,5 +13,6 @@ services:
         resource: ../src/
         exclude:
             - '../src/{DependencyInjection,Resources,Model}'
+            - '../src/**/Exception'
             - '../src/**/Creditor.php'
             - '../src/**/Deptor.php'

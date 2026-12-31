@@ -20,12 +20,15 @@ use Contao\Image;
 use Contao\Input;
 use Contao\Message;
 use Contao\StringUtil;
+use Contao\System;
 use Markocupic\ContaoCrmBundle\Config\InvoiceType;
+use Markocupic\ContaoCrmBundle\Invoice\Exception\InvalidInvoiceNumberException;
 use Markocupic\ContaoCrmBundle\Invoice\Generator;
 use Markocupic\ContaoCrmBundle\Model\CrmCustomerModel;
 use Markocupic\ContaoCrmBundle\Model\CrmServiceModel;
 use PhpOffice\PhpWord\Exception\CopyFileException;
 use PhpOffice\PhpWord\Exception\CreateTemporaryFileException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
 readonly class CrmService
@@ -33,6 +36,7 @@ readonly class CrmService
     public function __construct(
         private Generator $generator,
         private Environment $twig,
+        private TranslatorInterface $translator,
         private string $cloudConvertApiKey,
     ) {
     }
@@ -49,7 +53,14 @@ readonly class CrmService
             $type = Input::get('type');
 
             if (null !== ($objInvoice = CrmServiceModel::findById(Input::get('id')))) {
-                $this->generator->generateInvoice($objInvoice, $type);
+                try {
+                    $this->generator->generateInvoice($objInvoice, $type);
+                } catch (InvalidInvoiceNumberException $e) {
+                    // Show a message in the list view instead of the error page
+                    Message::addError($this->translator->trans($e->getTranslationKey(), $e->getTranslationParameters(), 'contao_default'));
+
+                    Controller::redirect(System::getReferer());
+                }
             }
         }
 
