@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Markocupic\ContaoCrmBundle\Tests\QrCodeBill;
 
+use Markocupic\ContaoCrmBundle\Invoice\Exception\InvalidInvoiceNumberException;
 use Markocupic\ContaoCrmBundle\Invoice\Exception\InvalidQrBillDataException;
 use Markocupic\ContaoCrmBundle\QrCodeBill\Creditor;
 use Markocupic\ContaoCrmBundle\QrCodeBill\Deptor;
@@ -57,6 +58,33 @@ class QrInvoiceGeneratorTest extends TestCase
 
         $this->assertFileExists($file->getPathname());
         $this->assertStringStartsWith('%PDF-', (string) file_get_contents($file->getPathname()));
+    }
+
+    /**
+     * The reference is "RF" + two check digits + the letters and digits of the invoice number.
+     * It must not be wrapped a second time ("RF10RF511122026").
+     *
+     * @dataProvider provideInvoiceNumbers
+     */
+    public function testGeneratesTheCreditorReferenceFromTheInvoiceNumber(string $invoiceNumber, string $reference): void
+    {
+        $this->assertSame($reference, (new QrInvoiceGenerator($this->projectDir))->generateReference($invoiceNumber));
+    }
+
+    public static function provideInvoiceNumbers(): iterable
+    {
+        yield 'digits' => ['1122026', 'RF511122026'];
+
+        yield 'special characters are ignored' => ['0118-12/2026', 'RF210118122026'];
+
+        yield 'letters are converted to upper case' => ['re-2026-0042', 'RF97RE20260042'];
+    }
+
+    public function testDoesNotGenerateAReferenceWithoutInvoiceNumber(): void
+    {
+        $this->expectException(InvalidInvoiceNumberException::class);
+
+        (new QrInvoiceGenerator($this->projectDir))->generateReference('');
     }
 
     /**

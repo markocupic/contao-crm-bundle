@@ -15,7 +15,9 @@ declare(strict_types=1);
 namespace Markocupic\ContaoCrmBundle\QrCodeBill;
 
 use Fpdf\Fpdf;
+use Markocupic\ContaoCrmBundle\Invoice\Exception\InvalidInvoiceNumberException;
 use Markocupic\ContaoCrmBundle\Invoice\Exception\InvalidQrBillDataException;
+use Markocupic\ContaoCrmBundle\Invoice\InvoiceNumberValidator;
 use Sprain\SwissQrBill\DataGroup\Element\AdditionalInformation;
 use Sprain\SwissQrBill\DataGroup\Element\CreditorInformation;
 use Sprain\SwissQrBill\DataGroup\Element\PaymentAmountInformation;
@@ -31,11 +33,13 @@ readonly class QrInvoiceGenerator
 {
     public function __construct(
         private string $projectDir,
+        private InvoiceNumberValidator $invoiceNumberValidator = new InvoiceNumberValidator(),
     ) {
     }
 
     /**
-     * @throws InvalidQrBillDataException if the data of the creditor, the debtor or the payment is incomplete or invalid
+     * @throws InvalidInvoiceNumberException if the invoice number can not be used as payment reference
+     * @throws InvalidQrBillDataException    if the data of the creditor, the debtor or the payment is incomplete or invalid
      */
     public function generate(Creditor $creditor, Deptor $deptor, string $referenceCode, float $amount = 0.00, string $currencyCode = 'CHF', string $language = 'de', string $additionalInformation = ''): \SplFileInfo
     {
@@ -83,45 +87,18 @@ readonly class QrInvoiceGenerator
     }
 
     /**
-     * Generate an ISO 11649 Creditor Reference (RF reference).
+     * Returns the ISO 11649 creditor reference (RF reference) for the invoice number:
+     * "RF" + two check digits + the letters and digits of the invoice number.
      *
-     * @param string $reference Base reference (max 21 alphanumeric chars)
+     * Example: the invoice number "0118-12/2026" becomes "RF210118122026".
+     *
+     * @throws InvalidInvoiceNumberException
      */
-    private function generateIso11649Reference(string $reference): string
+    public function generateReference(string $invoiceNumber): string
     {
-        // Normalize: remove spaces, uppercase
-        $reference = strtoupper(preg_replace('/[^A-Z0-9]/i', '', $reference));
+        $this->invoiceNumberValidator->validate($invoiceNumber);
 
-        if (empty($reference)) {
-            throw new \InvalidArgumentException('Reference must not be empty.');
-        }
-
-        if (\strlen($reference) > 21) {
-            $err = \sprintf('Reference "%s" must not be longer than 21 characters.', $reference);
-
-            throw new \InvalidArgumentException($err);
-        }
-
-        // Step 1: Append "RF00" to the reference
-        $temp = $reference.'RF00';
-
-        // Step 2: Convert letters to numbers (A=10 ... Z=35)
-        $converted = '';
-
-        foreach (str_split($temp) as $char) {
-            if (ctype_alpha($char)) {
-                $converted .= \ord($char) - 55; // A=10, B=11, ..., Z=35
-            } else {
-                $converted .= $char;
-            }
-        }
-
-        // Step 3: Calculate checksum
-        $checksum = 98 - bcmod($converted, '97');
-        $checksum = str_pad((string) $checksum, 2, '0', STR_PAD_LEFT);
-
-        // Step 4: Return final RF reference
-        return 'RF'.$checksum.$reference;
+        return RfCreditorReferenceGenerator::generate($this->invoiceNumberValidator->normalize($invoiceNumber));
     }
 
     private function generateQrBill(Creditor $creditor, Deptor $deptor, string $referenceCode, float $amount = 0.00, string $currencyCode = 'CHF', $additionalInformation = ''): QrBill
@@ -174,7 +151,7 @@ readonly class QrInvoiceGenerator
         $qrBill->setPaymentReference(
             PaymentReference::create(
                 PaymentReference::TYPE_SCOR,
-                RfCreditorReferenceGenerator::generate($this->generateIso11649Reference($referenceCode)),
+                $this->generateReference($referenceCode),
             ),
         );
 
