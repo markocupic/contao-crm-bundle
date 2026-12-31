@@ -60,7 +60,7 @@ $GLOBALS['TL_DCA']['tl_crm_service'] = [
 		'__selector__' => ['paid'],
 		'default'      => '
         {service_legend},company,title,projectDateStart,toCustomer,description,servicePositions;
-        {invoice_legend},invoiceType,invoiceNumber,paymentReference,invoiceDate,price,currency,defaultInvoiceText,alternativeInvoiceText,crmInvoiceTpl;
+        {invoice_legend},invoiceType,invoiceNumber,paymentReference,invoiceDate,price,currency,defaultInvoiceText,alternativeInvoiceText,crmInvoiceTpl,omitQrBill;
         {state_legend},paid
         ',
 	],
@@ -216,6 +216,13 @@ $GLOBALS['TL_DCA']['tl_crm_service'] = [
 			'inputType' => 'fileTree',
 			'eval'      => ['filesOnly' => true, 'extensions' => 'docx', 'fieldType' => 'radio', 'mandatory' => false, 'tl_class' => 'clr'],
 			'sql'       => 'binary(16) NULL',
+		],
+		// The Swiss QR bill is appended to the PDF invoice by default
+		'omitQrBill'             => [
+			'exclude'   => true,
+			'inputType' => 'checkbox',
+			'eval'      => ['tl_class' => 'clr m12'],
+			'sql'       => ['type' => 'boolean', 'default' => false],
 		],
 		'paid'                   => [
 			'inputType' => 'checkbox',

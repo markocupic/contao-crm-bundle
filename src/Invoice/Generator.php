@@ -50,6 +50,7 @@ class Generator
         protected readonly Slug $slug,
         protected readonly TranslatorInterface $translator,
         protected readonly InvoiceNumberValidator $invoiceNumberValidator,
+        protected readonly QrBillPolicy $qrBillPolicy,
         protected string $docxInvoiceTemplate,
         protected readonly string $projectDir,
         protected readonly string $tempDir,
@@ -65,8 +66,10 @@ class Generator
      */
     public function generateInvoice(CrmServiceModel $service, string $format = 'docx'): void
     {
+        $appendQrBill = $this->qrBillPolicy->isQrBillAppended($format, (string) $service->invoiceType, (bool) $service->omitQrBill);
+
         // The Swiss QR bill needs the invoice number as payment reference: check it before the file is converted
-        if ('pdf' === $format && InvoiceType::INVOICE_DELIVERED === $service->invoiceType) {
+        if ($appendQrBill) {
             $this->invoiceNumberValidator->validate((string) $service->invoiceNumber);
         }
 
@@ -89,7 +92,7 @@ class Generator
         // Generate the Swiss QR bill first: if its data is invalid, the invoice does not have to be converted
         $qrInvoiceFile = null;
 
-        if ('pdf' === $format && InvoiceType::INVOICE_DELIVERED === $service->invoiceType) {
+        if ($appendQrBill) {
             $qrInvoiceFile = $this->generateSwissQrInvoice($service);
         }
 
