@@ -50,6 +50,7 @@ $GLOBALS['TL_LANG']['tl_crm_service']['currency'] = ['Währung', ''];
 $GLOBALS['TL_LANG']['tl_crm_service']['invoiceType'] = ['Rechnungsstatus/Typ', ''];
 $GLOBALS['TL_LANG']['tl_crm_service']['invoiceDate'] = ['Rechnungsdatum', ''];
 $GLOBALS['TL_LANG']['tl_crm_service']['invoiceNumber'] = ['Rechnungsnummer', ''];
+$GLOBALS['TL_LANG']['tl_crm_service']['paymentReference'] = ['Zahlungsreferenz (QR-Einzahlungsschein)', 'Die Referenz wird beim Speichern aus der Rechnungsnummer berechnet und auf den QR-Einzahlungsschein gedruckt.'];
 $GLOBALS['TL_LANG']['tl_crm_service']['defaultInvoiceText'] = ['Standard-Rechnungstext', ''];
 $GLOBALS['TL_LANG']['tl_crm_service']['alternativeInvoiceText'] = ['Alternativer Rechnungstext', ''];
 $GLOBALS['TL_LANG']['tl_crm_service']['crmInvoiceTpl'] = ['Rechnungsvorlage/docx-Template', ''];

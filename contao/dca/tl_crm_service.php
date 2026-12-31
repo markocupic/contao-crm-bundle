@@ -60,7 +60,7 @@ $GLOBALS['TL_DCA']['tl_crm_service'] = [
 		'__selector__' => ['paid'],
 		'default'      => '
         {service_legend},company,title,projectDateStart,toCustomer,description,servicePositions;
-        {invoice_legend},invoiceType,invoiceNumber,invoiceDate,price,currency,defaultInvoiceText,alternativeInvoiceText,crmInvoiceTpl;
+        {invoice_legend},invoiceType,invoiceNumber,paymentReference,invoiceDate,price,currency,defaultInvoiceText,alternativeInvoiceText,crmInvoiceTpl;
         {state_legend},paid
         ',
 	],
@@ -188,6 +188,14 @@ $GLOBALS['TL_DCA']['tl_crm_service'] = [
 			'default'   => 'XXXX-' . date('m/Y'),
 			'eval'      => ['unique' => true, 'tl_class' => 'clr'],
 			'sql'       => "varchar(128) NOT NULL default ''",
+		],
+		// The reference of the Swiss QR bill, see Markocupic\ContaoCrmBundle\DataContainer\PaymentReferenceListener
+		'paymentReference'       => [
+			'exclude'   => true,
+			'search'    => true,
+			'inputType' => 'text',
+			'eval'      => ['readonly' => true, 'doNotCopy' => true, 'tl_class' => 'clr'],
+			'sql'       => "varchar(32) NOT NULL default ''",
 		],
 		'defaultInvoiceText'     => [
 			'inputType' => 'textarea',
