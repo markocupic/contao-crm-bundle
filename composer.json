@@ -29,7 +29,8 @@
         "menatwork/contao-multicolumnwizard-bundle": "^3.6",
         "sprain/swiss-qr-bill": "^5.0",
         "fpdf/fpdf": "^1.86",
-        "iio/libmergepdf": "^4.0"
+        "setasign/fpdf": "^1.8",
+        "setasign/fpdi": "^2.6"
     },
     "require-dev": {
         "contao/easy-coding-standard": "^5.0",
