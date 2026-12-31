@@ -25,6 +25,7 @@ use Markocupic\CloudconvertBundle\Conversion\ConvertFile;
 use Markocupic\ContaoCrmBundle\Config\InvoiceType;
 use Markocupic\ContaoCrmBundle\Invoice\Docx\Docx;
 use Markocupic\ContaoCrmBundle\Invoice\Exception\InvalidInvoiceNumberException;
+use Markocupic\ContaoCrmBundle\Invoice\Exception\InvalidQrBillDataException;
 use Markocupic\ContaoCrmBundle\Model\CrmCompanyModel;
 use Markocupic\ContaoCrmBundle\Model\CrmCustomerModel;
 use Markocupic\ContaoCrmBundle\Model\CrmServiceModel;
@@ -59,6 +60,7 @@ class Generator
      * Generate the invoice from a docx template.
      *
      * @throws InvalidInvoiceNumberException if the invoice number can not be used for the Swiss QR bill
+     * @throws InvalidQrBillDataException    if the data for the Swiss QR bill is incomplete or invalid
      * @throws \Exception
      */
     public function generateInvoice(CrmServiceModel $service, string $format = 'docx'): void
@@ -84,6 +86,13 @@ class Generator
             }
         }
 
+        // Generate the Swiss QR bill first: if its data is invalid, the invoice does not have to be converted
+        $qrInvoiceFile = null;
+
+        if ('pdf' === $format && InvoiceType::INVOICE_DELIVERED === $service->invoiceType) {
+            $qrInvoiceFile = $this->generateSwissQrInvoice($service);
+        }
+
         $outputPath = $this->tempDir.'/'.$this->buildFileName($service, $customer);
 
         $file = $this->docx->generate($service, $customer, $this->docxInvoiceTemplate, $outputPath);
@@ -96,17 +105,20 @@ class Generator
             ;
 
             // Append the Swiss QR invoice
-            if (InvoiceType::INVOICE_DELIVERED === $service->invoiceType) {
-                $file = $this->appendSwissQrInvoice($file, $service);
+            if (null !== $qrInvoiceFile) {
+                $file = $this->appendSwissQrInvoice($file, $qrInvoiceFile);
             }
         }
 
         throw new ResponseException($this->sendToBrowser($file));
     }
 
-    protected function appendSwissQrInvoice(\SplFileInfo $file, CrmServiceModel $service): \SplFileInfo
+    /**
+     * @throws InvalidQrBillDataException
+     */
+    protected function generateSwissQrInvoice(CrmServiceModel $service): \SplFileInfo
     {
-        $qrInvoiceFile = $this->qrInvoiceGenerator->generate(
+        return $this->qrInvoiceGenerator->generate(
             $this->buildCreditor($service),
             $this->buildDeptor($service),
             $service->invoiceNumber,
@@ -115,7 +127,10 @@ class Generator
             'de',
             $service->title,
         );
+    }
 
+    protected function appendSwissQrInvoice(\SplFileInfo $file, \SplFileInfo $qrInvoiceFile): \SplFileInfo
+    {
         $tempDir = Path::join($this->projectDir, '/system/tmp/qr_invoice');
 
         if (!is_dir($tempDir)) {

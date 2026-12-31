@@ -23,7 +23,9 @@ use Contao\StringUtil;
 use Contao\System;
 use Markocupic\ContaoCrmBundle\Config\InvoiceType;
 use Markocupic\ContaoCrmBundle\Invoice\Exception\InvalidInvoiceNumberException;
+use Markocupic\ContaoCrmBundle\Invoice\Exception\InvalidQrBillDataException;
 use Markocupic\ContaoCrmBundle\Invoice\Generator;
+use Markocupic\ContaoCrmBundle\Invoice\QrBillViolationFormatter;
 use Markocupic\ContaoCrmBundle\Model\CrmCustomerModel;
 use Markocupic\ContaoCrmBundle\Model\CrmServiceModel;
 use PhpOffice\PhpWord\Exception\CopyFileException;
@@ -37,6 +39,7 @@ readonly class CrmService
         private Generator $generator,
         private Environment $twig,
         private TranslatorInterface $translator,
+        private QrBillViolationFormatter $qrBillViolationFormatter,
         private string $cloudConvertApiKey,
     ) {
     }
@@ -58,6 +61,10 @@ readonly class CrmService
                 } catch (InvalidInvoiceNumberException $e) {
                     // Show a message in the list view instead of the error page
                     Message::addError($this->translator->trans($e->getTranslationKey(), $e->getTranslationParameters(), 'contao_default'));
+
+                    Controller::redirect(System::getReferer());
+                } catch (InvalidQrBillDataException $e) {
+                    Message::addError($this->qrBillViolationFormatter->format($e));
 
                     Controller::redirect(System::getReferer());
                 }

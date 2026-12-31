@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Markocupic\ContaoCrmBundle\QrCodeBill;
 
 use Fpdf\Fpdf;
+use Markocupic\ContaoCrmBundle\Invoice\Exception\InvalidQrBillDataException;
 use Sprain\SwissQrBill\DataGroup\Element\AdditionalInformation;
 use Sprain\SwissQrBill\DataGroup\Element\CreditorInformation;
 use Sprain\SwissQrBill\DataGroup\Element\PaymentAmountInformation;
@@ -33,6 +34,9 @@ readonly class QrInvoiceGenerator
     ) {
     }
 
+    /**
+     * @throws InvalidQrBillDataException if the data of the creditor, the debtor or the payment is incomplete or invalid
+     */
     public function generate(Creditor $creditor, Deptor $deptor, string $referenceCode, float $amount = 0.00, string $currencyCode = 'CHF', string $language = 'de', string $additionalInformation = ''): \SplFileInfo
     {
         $qrBill = $this->generateQrBill($creditor, $deptor, $referenceCode, $amount, $currencyCode, $additionalInformation);
@@ -179,13 +183,18 @@ readonly class QrInvoiceGenerator
             $qrBill->setAdditionalInformation(AdditionalInformation::create($additionalInformation));
         }
 
-        try {
-            $qrBill->getQrCode()->writeFile($this->projectDir.'/system/tmp/qr.png');
-            $qrBill->getQrCode()->writeFile($this->projectDir.'/system/tmp/qr.svg');
-        } catch (\Exception) {
-            foreach ($qrBill->getViolations() as $violation) {
-                throw new \Exception($violation->getMessage());
-            }
+        // Report all missing or invalid values at once (with the property they belong to)
+        $violations = [];
+
+        foreach ($qrBill->getViolations() as $violation) {
+            $violations[] = [
+                'path' => (string) $violation->getPropertyPath(),
+                'message' => (string) $violation->getMessage(),
+            ];
+        }
+
+        if ([] !== $violations) {
+            throw InvalidQrBillDataException::fromViolations($violations);
         }
 
         return $qrBill;
