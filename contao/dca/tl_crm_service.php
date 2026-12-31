@@ -116,36 +116,28 @@ $GLOBALS['TL_DCA']['tl_crm_service'] = [
 			'sql'       => 'mediumtext NULL',
 		],
 		'servicePositions'       => [
-			'inputType' => 'multiColumnWizard',
 			'exclude'   => true,
-			'eval'      => [
-				'columnFields' => [
-					'item'     => [
-						'label'     => &$GLOBALS['TL_LANG']['tl_crm_service']['position_item'],
-						'exclude'   => true,
-						'inputType' => 'textarea',
-						'eval'      => ['style' => 'width:95%;'],
-					],
-					'quantity' => [
-						'label'     => &$GLOBALS['TL_LANG']['tl_crm_service']['position_quantity'],
-						'exclude'   => true,
-						'inputType' => 'select',
-						'options'   => range(0.25, 50, 0.25),
-						'eval'      => ['style' => 'width:100px;', 'chosen' => true],
-					],
-					'unit'     => [
-						'label'     => &$GLOBALS['TL_LANG']['tl_crm_service']['position_unit'],
-						'exclude'   => true,
-						'inputType' => 'select',
-						'options'   => ['h', 'Mt.', 'Stk.'],
-						'eval'      => ['style' => 'width:100px', 'chosen' => true],
-					],
-					'price'    => [
-						'label'     => &$GLOBALS['TL_LANG']['tl_crm_service']['position_price'],
-						'exclude'   => true,
-						'inputType' => 'text',
-						'eval'      => ['rgxp' => 'natural', 'style' => 'width:50px;text-align:center;'],
-					],
+			// The rows are stored as serialized array, like the MultiColumnWizard did before
+			'inputType' => 'rowWizard',
+			'fields'    => [
+				'item'     => [
+					'label'     => &$GLOBALS['TL_LANG']['tl_crm_service']['position_item'],
+					'inputType' => 'textarea',
+				],
+				'quantity' => [
+					'label'     => &$GLOBALS['TL_LANG']['tl_crm_service']['position_quantity'],
+					'inputType' => 'select',
+					'options'   => range(0.25, 50, 0.25),
+				],
+				'unit'     => [
+					'label'     => &$GLOBALS['TL_LANG']['tl_crm_service']['position_unit'],
+					'inputType' => 'select',
+					'options'   => ['h', 'Mt.', 'Stk.'],
+				],
+				'price'    => [
+					'label'     => &$GLOBALS['TL_LANG']['tl_crm_service']['position_price'],
+					'inputType' => 'text',
+					'eval'      => ['rgxp' => 'natural'],
 				],
 			],
 			'sql'       => 'blob NULL',

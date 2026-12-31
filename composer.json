@@ -21,12 +21,11 @@
         "source": "https://github.com/markocupic/contao-crm-bundle"
     },
     "require": {
-        "php": "^8.1",
+        "php": "^8.3",
         "ext-bcmath": "*",
-        "contao/core-bundle": "^5.1",
+        "contao/core-bundle": "^5.7",
         "markocupic/phpoffice-bundle": "^1.0",
         "markocupic/cloudconvert-bundle": "^2.0",
-        "menatwork/contao-multicolumnwizard-bundle": "^3.6",
         "sprain/swiss-qr-bill": "^5.0",
         "fpdf/fpdf": "^1.86",
         "setasign/fpdf": "^1.8",
